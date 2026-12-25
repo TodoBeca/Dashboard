@@ -165,6 +165,7 @@ export const regionCountries = {
         { value: 'Singapur', label: 'Singapur' },
         { value: 'Siria', label: 'Siria' },
         { value: 'Tailandia', label: 'Tailandia' },
+        { value: 'Taiwan', label: 'Taiwán' },
         { value: 'Tayikistán', label: 'Tayikistán' },
         { value: 'Turkmenistán', label: 'Turkmenistán' },
         { value: 'Uzbekistán', label: 'Uzbekistán' },

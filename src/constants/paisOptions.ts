@@ -195,6 +195,7 @@ export const regionCountries = {
         { value: 'Singapur', label: 'Singapur', capital: 'Singapur' },
         { value: 'Siria', label: 'Siria', capital: 'Damasco' },
         { value: 'Tailandia', label: 'Tailandia', capital: 'Bangkok' },
+        { value: 'Taiwan', label: 'Taiwán', capital: 'Taipéi' },
         { value: 'Tayikistán', label: 'Tayikistán', capital: 'Dusambé' },
         { value: 'Turkmenistán', label: 'Turkmenistán', capital: 'Asjabad' },
         { value: 'Uzbekistán', label: 'Uzbekistán', capital: 'Taskent' },
