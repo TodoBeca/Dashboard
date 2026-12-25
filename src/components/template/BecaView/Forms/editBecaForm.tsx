@@ -19,25 +19,19 @@ import { useAppSelector } from '@/store'
 import {
     tipoBecaOptions,
     nivelAcademicoOptions,
-    countryOptions,
-    regionOptions,
-    regionCountries,
     duracionUnidadOptions,
     idiomaOptions,
     nivelIdiomaOptions,
     areaEstudioOptions,
 } from '@/constants/becaOptions'
+import { regionesDePaises } from '@/constants/paises'
+import BuscadorPaises from '@/components/shared/BuscadorPaises'
 import { uploadFile } from '@/services/FileUploadService'
 
 type BecaEditFormProps = {
     beca: Beca
     onEditSuccess: (updatedBeca: Beca) => void
     onCancel: () => void
-}
-
-type SelectOption = {
-    value: string
-    label: string
 }
 
 const BecaEditForm: React.FC<BecaEditFormProps> = ({
@@ -51,9 +45,6 @@ const BecaEditForm: React.FC<BecaEditFormProps> = ({
         (state) => state.theme.primaryColorLevel,
     )
 
-    const [allCountries, setAllCountries] = useState<string[]>(
-        countryOptions.map((option) => option.value),
-    )
     const [selectedCountries, setSelectedCountries] = useState<string[]>(
         beca.paisPostulante || [],
     )
@@ -99,151 +90,9 @@ const BecaEditForm: React.FC<BecaEditFormProps> = ({
         }
     }, [beca])
 
-    const getCountriesByRegion = (region: keyof typeof regionCountries) => {
-        return (
-            regionCountries[region]?.map(
-                (country: { value: string; label: string }) => country.value,
-            ) || []
-        )
-    }
-
-    const handleCountrySelect = (
-        country: string,
-        setFieldValue: (field: string, value: any) => void,
-    ) => {
-        if (!selectedCountries.includes(country)) {
-            setSelectedCountries([...selectedCountries, country])
-        }
-        // Reset the country selector
-        setFieldValue('paisPostulante', '')
-    }
-
-    const handleCountryRemove = (country: string) => {
-        setSelectedCountries(selectedCountries.filter((c) => c !== country))
-    }
-
-    const handleRegionSelect = (
-        region: string,
-        setFieldValue: (field: string, value: any) => void,
-    ) => {
-        const countries = getCountriesByRegion(
-            region as keyof typeof regionCountries,
-        )
-        const newCountries = [...new Set([...selectedCountries, ...countries])]
-        setSelectedCountries(newCountries)
-        // Reset the region selector
-        setFieldValue('region', '')
-    }
-
-    const handleClearAllCountries = () => {
-        setSelectedCountries([])
-    }
-
-    const getRegionsFromCountries = (countries: string[]) => {
-        console.log('getRegionsFromCountries - Países recibidos:', countries)
-        const regions = new Set<string>()
-        countries.forEach((country) => {
-            console.log('Buscando región para país:', country)
-            for (const [region, regionCountriesList] of Object.entries(
-                regionCountries,
-            )) {
-                console.log('Revisando región:', region)
-                console.log('Países en esta región:', regionCountriesList)
-                if (
-                    regionCountriesList.some(
-                        (c: { value: string; label: string }) =>
-                            c.value === country,
-                    )
-                ) {
-                    console.log('País encontrado en región:', region)
-                    regions.add(region)
-                }
-            }
-        })
-        console.log('Regiones encontradas:', Array.from(regions))
-        return Array.from(regions)
-    }
-
-    const handleDestinoCountrySelect = (
-        country: string,
-        setFieldValue: (field: string, value: any) => void,
-    ) => {
-        const updatedCountries = [...selectedDestinoCountries, country]
-        setSelectedDestinoCountries(updatedCountries)
-        const updatedRegions = getRegionsFromCountries(updatedCountries)
-        setSelectedDestinoRegions(updatedRegions)
-        setFieldValue('paisDestino', updatedCountries)
-        setFieldValue('regionDestino', updatedRegions)
-        // Reset the country selector
-        setFieldValue('paisDestinoSelect', null)
-    }
-
-    const handleDestinoRegionSelect = (
-        region:
-            | 'América Latina'
-            | 'Centroamérica'
-            | 'América del Norte'
-            | 'Europa'
-            | 'Asia'
-            | 'Oceanía'
-            | 'África',
-        setFieldValue: (field: string, value: any) => void,
-    ) => {
-        const regionCountries = getCountriesByRegion(region)
-        const updatedCountries = [
-            ...new Set([...selectedDestinoCountries, ...regionCountries]),
-        ]
-        setSelectedDestinoCountries(updatedCountries)
-        const updatedRegions = getRegionsFromCountries(updatedCountries)
-        setSelectedDestinoRegions(updatedRegions)
-        setFieldValue('paisDestino', updatedCountries)
-        setFieldValue('regionDestino', updatedRegions)
-        // Reset the region selector
-        setFieldValue('regionDestinoSelect', null)
-    }
-
-    const handleDestinoCountryRemove = (
-        country: string,
-        setFieldValue: (field: string, value: any) => void,
-    ) => {
-        const newCountries = selectedDestinoCountries.filter(
-            (c) => c !== country,
-        )
-        setSelectedDestinoCountries(newCountries)
-        const regions = getRegionsFromCountries(newCountries)
-        setFieldValue('paisDestino', newCountries)
-        setFieldValue('regionDestino', regions)
-    }
-
-    const handleDestinoRegionRemove = (
-        region: string,
-        setFieldValue: (field: string, value: any) => void,
-    ) => {
-        const newRegions = selectedDestinoRegions.filter((r) => r !== region)
-        setSelectedDestinoRegions(newRegions)
-        // Remove countries that belong only to this region
-        const countriesToKeep = selectedDestinoCountries.filter((country) => {
-            const countryRegions = Object.entries(regionCountries)
-                .filter(([_, countries]) =>
-                    countries.some((c) => c.value === country),
-                )
-                .map(([region]) => region)
-            return countryRegions.some(
-                (r) => newRegions.includes(r) && r !== region,
-            )
-        })
-        setSelectedDestinoCountries(countriesToKeep)
-        setFieldValue('regionDestino', newRegions)
-        setFieldValue('paisDestino', countriesToKeep)
-    }
-
-    const handleClearAllDestinoCountries = (
-        setFieldValue: (field: string, value: any) => void,
-    ) => {
-        setSelectedDestinoCountries([])
-        setSelectedDestinoRegions([])
-        setFieldValue('paisDestino', [])
-        setFieldValue('regionDestino', [])
+    const handleDestinoChange = (paises: string[]) => {
+        setSelectedDestinoCountries(paises)
+        setSelectedDestinoRegions(regionesDePaises(paises))
     }
 
     const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -335,8 +184,6 @@ const BecaEditForm: React.FC<BecaEditFormProps> = ({
         nivelAcademico: beca.nivelAcademico,
         paisDestino: beca.paisDestino || [],
         regionDestino: beca.regionDestino || [],
-        paisDestinoSelect: null,
-        regionDestinoSelect: null,
         areaEstudio: beca.areaEstudio,
         universidadDestino: beca.universidadDestino || '',
         entidadBecaria: beca.entidadBecaria || '',
@@ -674,120 +521,14 @@ const BecaEditForm: React.FC<BecaEditFormProps> = ({
                                 <DividerMain className="mb-3" />
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <FormItem
-                                    label="Países destino"
-                                    className="mb-0"
-                                >
-                                    <Select<SelectOption>
-                                        name="paisDestinoSelect"
-                                        value={
-                                            values.paisDestinoSelect
-                                                ? countryOptions.find(
-                                                      (opt) =>
-                                                          opt.value ===
-                                                          values.paisDestinoSelect,
-                                                  )
-                                                : null
-                                        }
-                                        options={
-                                            countryOptions as SelectOption[]
-                                        }
-                                        onChange={(val) => {
-                                            if (val?.value) {
-                                                handleDestinoCountrySelect(
-                                                    val.value,
-                                                    setFieldValue,
-                                                )
-                                                setFieldValue(
-                                                    'paisDestinoSelect',
-                                                    null,
-                                                )
-                                            }
-                                        }}
-                                    />
-                                </FormItem>
-                                <FormItem label="Región" className="mb-0">
-                                    <Select<SelectOption>
-                                        name="regionDestinoSelect"
-                                        value={
-                                            values.regionDestinoSelect
-                                                ? regionOptions.find(
-                                                      (opt) =>
-                                                          opt.value ===
-                                                          values.regionDestinoSelect,
-                                                  )
-                                                : null
-                                        }
-                                        options={
-                                            regionOptions as SelectOption[]
-                                        }
-                                        onChange={(val) => {
-                                            if (val?.value) {
-                                                handleDestinoRegionSelect(
-                                                    val.value as
-                                                        | 'América Latina'
-                                                        | 'Centroamérica'
-                                                        | 'América del Norte'
-                                                        | 'Europa'
-                                                        | 'Asia'
-                                                        | 'Oceanía'
-                                                        | 'África',
-                                                    setFieldValue,
-                                                )
-                                                setFieldValue(
-                                                    'regionDestinoSelect',
-                                                    null,
-                                                )
-                                            }
-                                        }}
-                                    />
-                                </FormItem>
-                            </div>
-
-                            <div className="mt-4">
-                                <div className="flex flex-wrap gap-2">
-                                    {selectedDestinoCountries.map(
-                                        (country, index) => (
-                                            <div
-                                                key={`country-${index}`}
-                                                className="flex items-center bg-gray-200 rounded-full px-2 py-1"
-                                            >
-                                                <span>{country}</span>
-                                                <button
-                                                    type="button"
-                                                    className="ml-2 text-red-500"
-                                                    onClick={() =>
-                                                        handleDestinoCountryRemove(
-                                                            country,
-                                                            setFieldValue,
-                                                        )
-                                                    }
-                                                >
-                                                    x
-                                                </button>
-                                            </div>
-                                        ),
-                                    )}
-                                </div>
-                            </div>
-
-                            {selectedDestinoCountries.length > 0 && (
-                                <div className="mt-2">
-                                    <Button
-                                        type="button"
-                                        variant="plain"
-                                        size="sm"
-                                        onClick={() =>
-                                            handleClearAllDestinoCountries(
-                                                setFieldValue,
-                                            )
-                                        }
-                                    >
-                                        Borrar todo
-                                    </Button>
-                                </div>
-                            )}
+                            <FormItem label="Países destino" className="mb-0">
+                                <BuscadorPaises
+                                    name="paisDestinoSelect"
+                                    ariaLabel="Buscar país de destino"
+                                    value={selectedDestinoCountries}
+                                    onChange={handleDestinoChange}
+                                />
+                            </FormItem>
                         </div>
 
                         {/* Paises Postulantes */}
@@ -799,73 +540,17 @@ const BecaEditForm: React.FC<BecaEditFormProps> = ({
                                 <DividerMain className="mb-3" />
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <FormItem
-                                    label="Países postulantes"
-                                    className="mb-0"
-                                >
-                                    <Select<{ value: string; label: string }>
-                                        name="paisPostulante"
-                                        value={null}
-                                        options={countryOptions}
-                                        onChange={(val) => {
-                                            if (val?.value) {
-                                                handleCountrySelect(
-                                                    val.value,
-                                                    setFieldValue,
-                                                )
-                                            }
-                                        }}
-                                    />
-                                </FormItem>
-                                <FormItem label="Región" className="mb-0">
-                                    <Select<{ value: string; label: string }>
-                                        name="region"
-                                        value={null}
-                                        options={regionOptions}
-                                        onChange={(val) => {
-                                            if (val?.value) {
-                                                handleRegionSelect(
-                                                    val.value,
-                                                    setFieldValue,
-                                                )
-                                            }
-                                        }}
-                                    />
-                                </FormItem>
-                            </div>
-                            <div className="flex justify-between items-center mt-2">
-                                <div className="flex flex-wrap flex-1">
-                                    {selectedCountries.map((country, index) => (
-                                        <div
-                                            key={index}
-                                            className="flex items-center bg-gray-200 rounded-full px-2 py-1 mr-2 mb-2"
-                                        >
-                                            <span>{country}</span>
-                                            <button
-                                                type="button"
-                                                className="ml-2 text-red-500"
-                                                onClick={() =>
-                                                    handleCountryRemove(country)
-                                                }
-                                            >
-                                                x
-                                            </button>
-                                        </div>
-                                    ))}
-                                </div>
-                                {selectedCountries.length > 0 && (
-                                    <Button
-                                        type="button"
-                                        variant="plain"
-                                        size="sm"
-                                        onClick={handleClearAllCountries}
-                                        className="ml-2"
-                                    >
-                                        Borrar todo
-                                    </Button>
-                                )}
-                            </div>
+                            <FormItem
+                                label="Países postulantes"
+                                className="mb-0"
+                            >
+                                <BuscadorPaises
+                                    name="paisPostulante"
+                                    ariaLabel="Buscar país postulante"
+                                    value={selectedCountries}
+                                    onChange={setSelectedCountries}
+                                />
+                            </FormItem>
                         </div>
 
                         {/* Sección Requisitos */}

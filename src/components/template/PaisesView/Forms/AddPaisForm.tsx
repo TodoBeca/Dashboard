@@ -9,22 +9,9 @@ import DividerMain from '../../DividerMain'
 import { NAV_MODE_THEMED } from '@/constants/theme.constant'
 import classNames from 'classnames'
 import { useAppSelector } from '@/store'
-import {
-    countryOptions,
-    regionCountries,
-    idiomaOptions,
-    rankingOptions,
-} from '@/constants/paisOptions'
-
-type CountryOption = {
-    value: string
-    label: string
-    capital: string
-}
-
-type RegionCountries = {
-    [key: string]: CountryOption[]
-}
+import { idiomaOptions, rankingOptions } from '@/constants/paisOptions'
+import type { PaisItem } from '@/constants/paises'
+import BuscadorPais from '@/components/shared/BuscadorPais'
 
 type AddPaisFormProps = {
     onAddSuccess: (newPais: Pais) => void
@@ -94,23 +81,10 @@ const AddPaisForm: React.FC<AddPaisFormProps> = ({
     const [tempPosition, setTempPosition] = useState('')
     const [selectedRanking, setSelectedRanking] = useState('')
 
-    const handleCountryChange = (
-        country: CountryOption | null,
-        setFieldValue: any,
-    ) => {
-        if (country) {
-            // Encontrar la región del país
-            const region = Object.entries(
-                regionCountries as RegionCountries,
-            ).find(([_, countries]) =>
-                countries.some((c: CountryOption) => c.value === country.value),
-            )?.[0]
-
-            // Actualizar los campos
-            setFieldValue('nombre', country.value)
-            setFieldValue('ficha_general_pais.region', region)
-            setFieldValue('ficha_general_pais.capital', country.capital)
-        }
+    const handleCountryChange = (pais: PaisItem, setFieldValue: any) => {
+        setFieldValue('nombre', pais.nombre)
+        setFieldValue('ficha_general_pais.region', pais.regiones[0])
+        setFieldValue('ficha_general_pais.capital', pais.capital)
     }
 
     const handleSubmit = async (values: Partial<Pais>) => {
@@ -291,15 +265,11 @@ const AddPaisForm: React.FC<AddPaisFormProps> = ({
                             <DividerMain className="mb-3" />
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <FormItem label="País" className="mb-0">
-                                    <Select
-                                        options={countryOptions}
-                                        value={countryOptions.find(
-                                            (opt) =>
-                                                opt.value === values.nombre,
-                                        )}
-                                        onChange={(val) =>
+                                    <BuscadorPais
+                                        value={values.nombre}
+                                        onChange={(pais) =>
                                             handleCountryChange(
-                                                val,
+                                                pais,
                                                 setFieldValue,
                                             )
                                         }
