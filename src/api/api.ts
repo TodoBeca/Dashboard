@@ -44,13 +44,14 @@ export const userLogin = async (
 
 // BECAS
 export const getBecas = async (): Promise<any> => {
-    const BECAS_ENDPOINT: string = '/beca/getBecas'
+    const BECAS_ENDPOINT: string = '/beca/getBecasAdmin'
 
     try {
         const response = await pedir(`${API_BASE_URL}${BECAS_ENDPOINT}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
+                Authorization: `Bearer ${localStorage.getItem('token')}`,
             },
         })
 
