@@ -1,8 +1,18 @@
 import { Beca } from '@/@types/beca'
 import { User } from '@/@types/user'
 import { Pais } from '@/@types/pais'
+import { sesionVencida } from '@/utils/sesionVencida'
 
 const API_BASE_URL: string = 'https://backend-8vsm.onrender.com'
+
+// Si el servidor dice que la sesión venció, se vuelve a la pantalla de ingreso
+const pedir = async (url: string, opciones?: RequestInit) => {
+    const respuesta = await fetch(url, opciones)
+    if (respuesta.status === 401 && !url.endsWith('/auth/userLogin')) {
+        await sesionVencida()
+    }
+    return respuesta
+}
 
 // AUTH
 export const userLogin = async (
@@ -12,7 +22,7 @@ export const userLogin = async (
     const LOGIN_ENDPOINT: string = '/auth/userLogin'
 
     try {
-        const response = await fetch(`${API_BASE_URL}${LOGIN_ENDPOINT}`, {
+        const response = await pedir(`${API_BASE_URL}${LOGIN_ENDPOINT}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -37,7 +47,7 @@ export const getBecas = async (): Promise<any> => {
     const BECAS_ENDPOINT: string = '/beca/getBecas'
 
     try {
-        const response = await fetch(`${API_BASE_URL}${BECAS_ENDPOINT}`, {
+        const response = await pedir(`${API_BASE_URL}${BECAS_ENDPOINT}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -60,7 +70,7 @@ export const updateBeca = async (
     updates: Partial<Beca>,
 ): Promise<Beca> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/beca/updateBeca/${id}`, {
+        const response = await pedir(`${API_BASE_URL}/beca/updateBeca/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -84,7 +94,7 @@ export const updateBeca = async (
 
 export const createBeca = async (becaData: Partial<Beca>): Promise<Beca> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/beca/crearBeca`, {
+        const response = await pedir(`${API_BASE_URL}/beca/crearBeca`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -108,7 +118,7 @@ export const createBeca = async (becaData: Partial<Beca>): Promise<Beca> => {
 
 export const deleteBeca = async (id: string): Promise<void> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/beca/deleteBeca/${id}`, {
+        const response = await pedir(`${API_BASE_URL}/beca/deleteBeca/${id}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
@@ -131,7 +141,7 @@ export const deleteBeca = async (id: string): Promise<void> => {
 // USERS
 export const getUsers = async (): Promise<User[]> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/getUsers`, {
+        const response = await pedir(`${API_BASE_URL}/auth/getUsers`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -158,7 +168,7 @@ export const createUser = async (userData: {
     [key: string]: any
 }): Promise<{ msg: string }> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/createUser`, {
+        const response = await pedir(`${API_BASE_URL}/auth/createUser`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -184,7 +194,7 @@ export const updateUser = async (
     updates: Partial<User>,
 ): Promise<User> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/updateUser/${id}`, {
+        const response = await pedir(`${API_BASE_URL}/auth/updateUser/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -209,7 +219,7 @@ export const updateUser = async (
 
 export const deleteUser = async (id: string): Promise<void> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/deleteUser/${id}`, {
+        const response = await pedir(`${API_BASE_URL}/auth/deleteUser/${id}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',
@@ -229,7 +239,7 @@ export const deleteUser = async (id: string): Promise<void> => {
 
 export const getUserById = async (id: string): Promise<User> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/auth/getUserById/${id}`, {
+        const response = await pedir(`${API_BASE_URL}/auth/getUserById/${id}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -250,7 +260,7 @@ export const getUserById = async (id: string): Promise<User> => {
 
 //SITEMAP
 export const generarSitemap = async () => {
-    const res = await fetch(`${API_BASE_URL}/auth/generarSitemap`, {
+    const res = await pedir(`${API_BASE_URL}/auth/generarSitemap`, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json',
@@ -271,7 +281,7 @@ export const chatWithGPT = async (config: {
 }): Promise<any> => {
     try {
         // Primero obtenemos todas las becas
-        const becasResponse = await fetch(`${API_BASE_URL}/beca/getBecas`, {
+        const becasResponse = await pedir(`${API_BASE_URL}/beca/getBecas`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -286,7 +296,7 @@ export const chatWithGPT = async (config: {
         const becasData = await becasResponse.json()
 
         // Luego enviamos el mensaje con la información de las becas
-        const response = await fetch(`${API_BASE_URL}/chat/chat`, {
+        const response = await pedir(`${API_BASE_URL}/chat/chat`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -327,7 +337,7 @@ export const updateChatSettings = async (
     },
 ): Promise<any> => {
     try {
-        const response = await fetch(
+        const response = await pedir(
             `${API_BASE_URL}/chat/updateSettings/${id}`,
             {
                 method: 'PUT',
@@ -355,7 +365,7 @@ export const updateChatSettings = async (
 
 export const getActiveSettings = async (): Promise<any> => {
     try {
-        const response = await fetch(
+        const response = await pedir(
             `${API_BASE_URL}/chat/getActiveSettings/active`,
             {
                 method: 'GET',
@@ -385,7 +395,7 @@ export const getPaises = async (): Promise<any> => {
     const PAISES_ENDPOINT: string = '/pais/getPaises'
 
     try {
-        const response = await fetch(`${API_BASE_URL}${PAISES_ENDPOINT}`, {
+        const response = await pedir(`${API_BASE_URL}${PAISES_ENDPOINT}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -408,7 +418,7 @@ export const updatePais = async (
     updates: Partial<Pais>,
 ): Promise<Pais> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/pais/updatePais/${id}`, {
+        const response = await pedir(`${API_BASE_URL}/pais/updatePais/${id}`, {
             method: 'PUT',
             headers: {
                 'Content-Type': 'application/json',
@@ -432,7 +442,7 @@ export const updatePais = async (
 
 export const createPais = async (paisData: Partial<Pais>): Promise<Pais> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/pais/crearPais`, {
+        const response = await pedir(`${API_BASE_URL}/pais/crearPais`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -456,7 +466,7 @@ export const createPais = async (paisData: Partial<Pais>): Promise<Pais> => {
 
 export const deletePais = async (id: string): Promise<void> => {
     try {
-        const response = await fetch(`${API_BASE_URL}/pais/deletePais/${id}`, {
+        const response = await pedir(`${API_BASE_URL}/pais/deletePais/${id}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json',

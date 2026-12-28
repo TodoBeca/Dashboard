@@ -14,7 +14,7 @@ import DeleteButton from '../../DeleteButton'
 import UserDetailsButton from '../Buttons/UserDetailsButton'
 import EditButton from '../../EditButton'
 import Swal from 'sweetalert2'
-import { useUsers } from '@/utils/hooks/useUsers'
+import { useUsers, fechaDeRegistro } from '@/utils/hooks/useUsers'
 
 interface UsersListProps {
     onEdit: (user: User) => void
@@ -293,12 +293,21 @@ const UsersList: React.FC<UsersListProps> = ({ onEdit, onViewDetails }) => {
                         />
                     </div>
 
+                    <p className="mb-3">
+                        {filteredUsers.length}{' '}
+                        {filteredUsers.length === 1 ? 'usuario' : 'usuarios'}
+                    </p>
+
                     {filteredUsers.length > 0 ? (
                         <Table className="users-table">
                             <THead className="text-center">
                                 <Th className="text-center">#</Th>
                                 <Th className="text-center">Nombre</Th>
                                 <Th className="text-center">Email</Th>
+                                <Th className="text-center">Se inscribió</Th>
+                                <Th className="text-center">
+                                    Confirmó el correo
+                                </Th>
                                 <Th className="text-center">Rol</Th>
                                 <Th className="text-center">Acciones</Th>
                             </THead>
@@ -315,6 +324,16 @@ const UsersList: React.FC<UsersListProps> = ({ onEdit, onViewDetails }) => {
                                             </Td>
                                             <Td className="text-center">
                                                 {user.email}
+                                            </Td>
+                                            <Td className="text-center">
+                                                {fechaDeRegistro(
+                                                    user,
+                                                ).toLocaleDateString('es-AR')}
+                                            </Td>
+                                            <Td className="text-center">
+                                                {user.emailVerified
+                                                    ? 'Sí'
+                                                    : 'No'}
                                             </Td>
                                             <Td className="text-center">
                                                 {user.role}
@@ -347,7 +366,7 @@ const UsersList: React.FC<UsersListProps> = ({ onEdit, onViewDetails }) => {
                                         </tr>
                                         {expandedUser === user._id && (
                                             <tr className="expanded-row">
-                                                <Td colSpan={5}>
+                                                <Td colSpan={7}>
                                                     {renderDetails(user)}
                                                 </Td>
                                             </tr>

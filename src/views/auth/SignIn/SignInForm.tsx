@@ -6,6 +6,8 @@ import Alert from '@/components/ui/Alert'
 import PasswordInput from '@/components/shared/PasswordInput'
 import ActionLink from '@/components/shared/ActionLink'
 import useTimeOutMessage from '@/utils/hooks/useTimeOutMessage'
+import { useEffect, useState } from 'react'
+import { AVISO_SESION } from '@/utils/sesionVencida'
 import useAuth from '@/utils/hooks/useAuth'
 import { Field, Form, Formik } from 'formik'
 import * as Yup from 'yup'
@@ -24,8 +26,8 @@ type SignInFormSchema = {
 }
 
 const validationSchema = Yup.object().shape({
-    email: Yup.string().required('Please enter your email'),
-    password: Yup.string().required('Please enter your password'),
+    email: Yup.string().required('Escribí tu correo'),
+    password: Yup.string().required('Escribí tu contraseña'),
     rememberMe: Yup.bool(),
 })
 
@@ -46,6 +48,9 @@ const SignInForm = (props: SignInFormProps) => {
 
     const { login } = useAuth()
 
+    const [vencida] = useState(() => !!sessionStorage.getItem(AVISO_SESION))
+    useEffect(() => sessionStorage.removeItem(AVISO_SESION), [])
+
     const onSignIn = async (
         values: SignInFormSchema,
         setSubmitting: (isSubmitting: boolean) => void,
@@ -64,6 +69,11 @@ const SignInForm = (props: SignInFormProps) => {
 
     return (
         <div className={className}>
+            {vencida && !message && (
+                <Alert showIcon className="mb-4" type="info">
+                    <>Tu sesión venció. Ingresá de nuevo.</>
+                </Alert>
+            )}
             {message && (
                 <Alert showIcon className="mb-4" type="danger">
                     <>{message}</>
@@ -71,8 +81,8 @@ const SignInForm = (props: SignInFormProps) => {
             )}
             <Formik
                 initialValues={{
-                    email: 'admin',
-                    password: '123Qwe',
+                    email: '',
+                    password: '',
                     rememberMe: true,
                 }}
                 validationSchema={validationSchema}
