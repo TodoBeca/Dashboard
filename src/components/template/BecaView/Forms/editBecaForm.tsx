@@ -1324,7 +1324,7 @@ const BecaEditForm: React.FC<BecaEditFormProps> = ({
                                             )
                                         }}
                                     />
-                                    <span className="ml-1">Beca Destacada</span>
+                                    <span className="ml-1">Beca exclusiva (solo con convenio firmado)</span>
                                 </div>
                             </div>
                         </div>

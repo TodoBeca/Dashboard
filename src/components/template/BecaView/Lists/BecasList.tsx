@@ -414,7 +414,7 @@ const BecasList: React.FC = () => {
                     </div>
 
                     <div className="detail-item">
-                        <strong>Beca destacada:</strong>{' '}
+                        <strong>Beca exclusiva:</strong>{' '}
                         {beca.destacada ? 'Sí' : 'No'}
                     </div>
                 </div>
