@@ -31,6 +31,12 @@ export const protectedRoutes = [
         authority: [],
     },
     {
+        key: 'informes',
+        path: '/informes-view',
+        component: lazy(() => import('@/views/Informes')),
+        authority: [],
+    },
+    {
         key: 'asistenteIA',
         path: '/asistenteIA-view',
         component: lazy(() => import('@/views/demo/AsistenteIA')),

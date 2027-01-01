@@ -14,6 +14,7 @@ import DeleteButton from '../../DeleteButton'
 import UserDetailsButton from '../Buttons/UserDetailsButton'
 import EditButton from '../../EditButton'
 import Swal from 'sweetalert2'
+import { updateUser } from '@/api/api'
 import { useUsers, fechaDeRegistro } from '@/utils/hooks/useUsers'
 
 interface UsersListProps {
@@ -82,6 +83,22 @@ const UsersList: React.FC<UsersListProps> = ({ onEdit, onViewDetails }) => {
         }
     }
 
+    // Pidió que no la contemos en los informes para universidades
+    const cambiarInformes = async (user: User) => {
+        try {
+            await updateUser(user._id, {
+                fueraDeInformes: !user.fueraDeInformes,
+            })
+            fetchUsers()
+        } catch {
+            Swal.fire({
+                title: 'Error',
+                text: 'No se pudo guardar el cambio.',
+                icon: 'error',
+            })
+        }
+    }
+
     if (loading) {
         return (
             <div>
@@ -145,6 +162,11 @@ const UsersList: React.FC<UsersListProps> = ({ onEdit, onViewDetails }) => {
                     <div className="detail-item">
                         <strong>Nacionalidad:</strong>{' '}
                         {user.personalData.nationality || 'No especificado'}
+                    </div>
+                    <div className="detail-item">
+                        <strong>País donde vive:</strong>{' '}
+                        {user.personalData.residenceCountry ||
+                            'No especificado'}
                     </div>
                     <div className="detail-item">
                         <strong>Ciudad actual:</strong>{' '}
@@ -257,9 +279,30 @@ const UsersList: React.FC<UsersListProps> = ({ onEdit, onViewDetails }) => {
                                 ? 'Sí'
                                 : 'No'}
                         </div>
+                        <div className="detail-item">
+                            <strong>Parte de la cuota que podría pagar:</strong>{' '}
+                            {typeof user.scholarshipProfile.payShare ===
+                            'number'
+                                ? `${user.scholarshipProfile.payShare}%`
+                                : 'No especificado'}
+                        </div>
                     </div>
                 </div>
             )}
+
+            <div className="details-section mt-4">
+                <h5 className="font-medium mb-2">Informes para universidades</h5>
+                <p className="mb-2">
+                    {user.fueraDeInformes
+                        ? 'Pidió que no la contemos.'
+                        : 'Cuenta en los totales, sin su nombre ni sus datos.'}
+                </p>
+                <Button size="sm" onClick={() => cambiarInformes(user)}>
+                    {user.fueraDeInformes
+                        ? 'Volver a contarla'
+                        : 'No contarla'}
+                </Button>
+            </div>
         </div>
     )
 

@@ -259,6 +259,48 @@ export const getUserById = async (id: string): Promise<User> => {
     }
 }
 
+// INFORMES: totales para universidades, sin datos de ninguna persona
+export interface Informe {
+    fecha: string
+    minimo: number
+    paraCompartir: boolean
+    personas: number | null
+    completos: number | null
+    opciones: Record<
+        'carrera' | 'nivel' | 'region' | 'nacionalidad',
+        string[]
+    >
+    temas: Array<{
+        id: string
+        nombre: string
+        base: number
+        filas: Array<[string, number | null, number]>
+        ocultas: boolean
+    }>
+    sitio: Array<{
+        id: string
+        nombre: string
+        filas: Array<[string, number]>
+    }>
+}
+
+export const getInforme = async (
+    filtros: Record<string, string>,
+): Promise<Informe> => {
+    const response = await pedir(
+        `${API_BASE_URL}/medicion/informe?${new URLSearchParams(filtros)}`,
+        {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token')}`,
+            },
+        },
+    )
+    if (!response.ok) {
+        throw new Error(`Error al obtener el informe: ${response.status}`)
+    }
+    return await response.json()
+}
+
 //SITEMAP
 export const generarSitemap = async () => {
     const res = await pedir(`${API_BASE_URL}/auth/generarSitemap`, {

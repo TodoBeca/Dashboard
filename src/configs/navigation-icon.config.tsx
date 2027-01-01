@@ -8,6 +8,7 @@ import {
     HiOutlineHome,
     HiOutlineChatAlt2,
     HiOutlineGlobe,
+    HiOutlineChartBar,
 } from 'react-icons/hi'
 
 export type NavigationIcons = Record<string, JSX.Element>
@@ -18,6 +19,7 @@ const navigationIcon: NavigationIcons = {
     becas: <HiOutlineAcademicCap />,
     paises: <HiOutlineGlobe />,
     usuarios: <HiOutlineUserGroup />,
+    informes: <HiOutlineChartBar />,
     asistenteIA: <HiOutlineChatAlt2 />,
     collapseMenu: <HiOutlineTemplate />,
     groupSingleMenu: <HiOutlineDesktopComputer />,

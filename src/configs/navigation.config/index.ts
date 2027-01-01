@@ -48,6 +48,16 @@ const navigationConfig: NavigationTree[] = [
         subMenu: [],
     },
     {
+        key: 'informes',
+        path: '/informes-view',
+        title: 'Informes',
+        translateKey: 'nav.informes',
+        icon: 'informes',
+        type: NAV_ITEM_TYPE_ITEM,
+        authority: [],
+        subMenu: [],
+    },
+    {
         key: 'asistenteIA',
         path: '/asistenteIA-view',
         title: 'AsistenteIA',

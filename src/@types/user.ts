@@ -16,6 +16,7 @@ export interface User {
         nationality?: string
         additionalCitizenship?: string[]
         currentCity?: string
+        residenceCountry?: string
         minorityGroups?: Array<
             | 'Católico'
             | 'Judío'
@@ -53,9 +54,11 @@ export interface User {
         scholarshipTypes?: string[]
         startDate?: Date
         economicVulnerability?: boolean
+        payShare?: number | null
         researchTopics?: string[]
     }
     role: string
+    fueraDeInformes?: boolean
     createdAt?: Date
     updatedAt?: Date
 }
